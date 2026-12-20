@@ -1,26 +1,26 @@
 # BatteryWidget
 
-Mostra na bandeja do Windows a bateria do mouse e do fone sem fio, sem precisar abrir o Razer Synapse nem o HyperX NGENUITY.
+A Windows tray app that shows the battery level of a wireless mouse and headset, without having to open Razer Synapse or HyperX NGENUITY.
 
-- Um ícone por dispositivo, com a porcentagem desenhada e a cor conforme o nível.
-- Passando o mouse em cima aparecem os detalhes, e o clique abre o menu.
-- Notificação do Windows quando a bateria fica abaixo de 15%.
-- Opção de iniciar junto com o Windows.
+- One tray icon per device, showing the percentage and colored by charge level.
+- Hover for details; click to open the menu.
+- Windows notification when a battery drops below 15%.
+- Optional start with Windows.
 
-## Dispositivos
+## Supported devices
 
-| Dispositivo | Receptor (VID:PID) | Como a bateria é lida |
+| Device | Receiver (VID:PID) | How the battery is read |
 |---|---|---|
-| Razer Viper Ultimate | `1532:007B`, interface 0 | Relatório de feature de 90 bytes no formato do openrazer: classe `0x07`, comando `0x80` (nível 0–255) e `0x84` (carregando) |
-| HyperX Cloud III Wireless | `03F0:05B7`, usage page `0xFF13` | Escreve `66 89` e recebe `66 89 <mV hi> <mV lo> <%>`. `66 8A` informa se está carregando |
+| Razer Viper Ultimate | `1532:007B`, interface 0 | 90-byte feature report in the openrazer format: class `0x07`, command `0x80` (level 0–255) and `0x84` (charging) |
+| HyperX Cloud III Wireless | `03F0:05B7`, usage page `0xFF13` | Write `66 89`, read back `66 89 <mV hi> <mV lo> <%>`. `66 8A` reports charging state |
 
-Os fabricantes não documentam esses protocolos. Eles foram descobertos sondando os receptores com os scripts `probe*.py`.
+Neither protocol is documented by the manufacturer. Both were reverse-engineered by probing the receivers with the `probe*.py` scripts.
 
-O Razer Synapse manda comandos de RGB pelo mesmo canal, então o leitor do Razer repete o pedido até receber a resposta com a classe e o comando certos.
+Razer Synapse sends RGB commands over the same channel, so the Razer reader keeps retrying until it gets a response with the expected class and command.
 
-## Rodar
+## Running
 
-Requer Windows e Python 3.11 ou mais novo.
+Requires Windows and Python 3.11+.
 
 ```
 python -m venv .venv
@@ -28,9 +28,9 @@ python -m venv .venv
 .venv\Scripts\pythonw battery_widget.pyw
 ```
 
-## Arquivos
+## Files
 
-- `battery_widget.pyw`: o app da bandeja (pystray).
-- `devices.py`: leitura de cada dispositivo via HID (hidapi).
-- `icons.py`: desenha os ícones com Pillow, em alta resolução e depois reduzidos com antialiasing.
-- `probe*.py`: scripts usados para descobrir os protocolos.
+- `battery_widget.pyw`: the tray app (pystray).
+- `devices.py`: reads each device over HID (hidapi).
+- `icons.py`: draws the icons with Pillow, rendered at high resolution and downscaled with antialiasing.
+- `probe*.py`: scripts used to reverse-engineer the protocols.
